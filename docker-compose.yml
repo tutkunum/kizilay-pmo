@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  kizilay-pmo:
+    build: 
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8081:80"
+    container_name: kizilay-pmo-app
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - TZ=Europe/Istanbul
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.kizilay-pmo.rule=Host(`kizilay-pmo.localhost`)"
+      - "traefik.http.services.kizilay-pmo.loadbalancer.server.port=80"
+      - "app.version=2.0.0"
+      - "app.features=CPM,PERT,Gantt,Network Diagram,Resource Management,Cost Analysis"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    networks:
+      - kizilay-network
+
+networks:
+  kizilay-network:
+    driver: bridge
